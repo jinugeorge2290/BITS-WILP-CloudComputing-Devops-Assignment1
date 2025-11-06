@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dep-2024mt03559
+  labels:
+    app: app-2024mt03559
+  annotations:
+    maintainer: "Jinu George"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app-2024mt03559
+  template:
+    metadata:
+      labels:
+        app: app-2024mt03559
+    spec:
+      containers:
+      - name: flask-app
+        image: img-2024mt03559:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: config-2024mt03559
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        volumeMounts:
+        - name: flask-storage
+          mountPath: /app/data
+      volumes:
+      - name: flask-storage
+        persistentVolumeClaim:
+          claimName: pvc-flask-app
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-flask-app
+  labels:
+    app: app-2024mt03559
+  annotations:
+    maintainer: "Jinu George"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus-2024mt03559
+  namespace: default
+  labels:
+    app: prometheus-2024mt03559
+  annotations:
+    maintainer: "Jinu George"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus-2024mt03559
+  template:
+    metadata:
+      labels:
+        app: prometheus-2024mt03559
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:latest
+        args:
+          - "--config.file=/etc/prometheus/prometheus.yml"
+          - "--storage.tsdb.path=/prometheus"
+        ports:
+        - containerPort: 9090
+        volumeMounts:
+        - name: config-volume
+          mountPath: /etc/prometheus/
+        - name: prometheus-storage
+          mountPath: /prometheus
+      volumes:
+      - name: config-volume
+        configMap:
+          name: prometheus-config
+      - name: prometheus-storage
+        persistentVolumeClaim:
+          claimName: pvc-prometheus
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-prometheus
+  namespace: default
+  labels:
+    app: prometheus-2024mt03559
+  annotations:
+    maintainer: "Jinu George"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

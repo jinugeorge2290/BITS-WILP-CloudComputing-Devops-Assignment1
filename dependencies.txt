@@ -1,0 +1,5 @@
+Flask==2.3.2
+prometheus_client==0.16.0
+asgiref==3.8.0
+uvicorn==0.21.1
+werkzeug==2.3.7
